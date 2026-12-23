@@ -40,8 +40,10 @@ public class AuthorController {
     @RequestMapping(path = "", method = RequestMethod.POST)
     public Page<AuthorDto> findPage(@RequestBody AuthorSearchDto dto) {
 
+        // Pide la página de autores al servicio
         Page<Author> page = this.authorService.findPage(dto);
 
+        // Convierte cada Author a AuthorDto con ModelMapper y devuelve una nueva página manteniendo el pageable y el total de elementos
         return new PageImpl<>(page.getContent().stream().map(e -> mapper.map(e, AuthorDto.class)).collect(Collectors.toList()), page.getPageable(), page.getTotalElements());
     }
 
@@ -54,8 +56,10 @@ public class AuthorController {
     @RequestMapping(path = "", method = RequestMethod.GET)
     public List<AuthorDto> findAll() {
 
+        // Recupera todos los autores sin paginar
         List<Author> authors = this.authorService.findAll();
 
+        // Convierte cada Author a AuthorDto con ModelMapper y devuelve la lista completa
         return authors.stream().map(e -> mapper.map(e, AuthorDto.class)).collect(Collectors.toList());
     }
 

@@ -13,7 +13,17 @@ import java.util.List;
  *
  */
 public interface GameRepository extends CrudRepository<Game, Long>, JpaSpecificationExecutor<Game> {
+
+    /**
+     * Recupera el listado de {@link Game} filtrados, cargando {@code category} y {@code author}
+     * en la misma consulta mediante {@link EntityGraph}.
+     *
+     * @param spec especificación con los filtros de búsqueda
+     * @return {@link List} de {@link Game}
+     */
     @Override
+     // @EntityGraph hace que al buscar juegos también cargue category y author en la misma consulta 
+     // Evita consultas extra por cada juego
     @EntityGraph(attributePaths = {"category", "author"})
     List<Game> findAll(Specification<Game> spec);
 }

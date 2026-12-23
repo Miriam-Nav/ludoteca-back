@@ -39,8 +39,10 @@ public class GameController {
     public List<GameDto> find(@RequestParam(value = "title", required = false) String title,
                               @RequestParam(value = "idCategory", required = false) Long idCategory) {
 
+        // Trae los juegos filtrados por título y/o categoría desde el servicio
         List<Game> games = gameService.find(title, idCategory);
 
+        // Convierte cada Game a GameDto con ModelMapper y devuelve la lista
         return games.stream().map(e -> mapper.map(e, GameDto.class)).collect(Collectors.toList());
     }
 
@@ -54,6 +56,7 @@ public class GameController {
     @RequestMapping(path = { "", "/{id}" }, method = RequestMethod.PUT)
     public void save(@PathVariable(name = "id", required = false) Long id, @RequestBody GameDto dto) {
 
+        // Guarda el juego nuevo si id es null o modifica el existente
         gameService.save(id, dto);
     }
 

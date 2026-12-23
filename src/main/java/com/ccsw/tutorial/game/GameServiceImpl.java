@@ -33,6 +33,7 @@ public class GameServiceImpl implements GameService {
 
     @Override
     public Game get(Long id) {
+        // Saca el juego por id, si no existe devuelve null
         return this.gameRepository.findById(id).orElse(null);
     }
 
@@ -42,11 +43,15 @@ public class GameServiceImpl implements GameService {
     @Override
     public List<Game> find(String title, Long idCategory) {
 
+        // Prepara el filtro por título, si title es null se ignora, si trae texto busca con LIKE
         GameSpecification titleSpec = new GameSpecification(new SearchCriteria("title", ":", title));
+        // Prepara el filtro por id de categoría, si idCategory es null se ignora, si trae id busca por igualdad
         GameSpecification categorySpec = new GameSpecification(new SearchCriteria("category.id", ":", idCategory));
 
+        // Junta los dos filtros con un AND, si ambos son null devuelve todos los juegos
         Specification<Game> spec = titleSpec.and(categorySpec);
 
+        // Lanza la consulta a la base de datos con los filtros aplicados
         return this.gameRepository.findAll(spec);
     }
 
@@ -58,17 +63,21 @@ public class GameServiceImpl implements GameService {
 
         Game game;
 
+        // Si no hay id es juego nuevo, si hay id lo saca de la base de datos para modificarlo
         if (id == null) {
             game = new Game();
         } else {
             game = this.gameRepository.findById(id).orElse(null);
         }
 
+        // Copia las propiedades básicas ignorando id, author y category
         BeanUtils.copyProperties(dto, game, "id", "author", "category");
 
+        // Busca y asigna las entidades Author y Category reales desde sus servicios
         game.setAuthor(authorService.get(dto.getAuthor().getId()));
         game.setCategory(categoryService.get(dto.getCategory().getId()));
 
+        // Guarda el juego en la base de datos
         this.gameRepository.save(game);
     }
 

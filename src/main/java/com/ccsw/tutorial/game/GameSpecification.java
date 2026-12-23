@@ -5,7 +5,6 @@ import com.ccsw.tutorial.game.model.Game;
 import jakarta.persistence.criteria.*;
 import org.springframework.data.jpa.domain.Specification;
 
-
 public class GameSpecification implements Specification<Game> {
 
     private static final long serialVersionUID = 1L;
@@ -17,10 +16,12 @@ public class GameSpecification implements Specification<Game> {
         this.criteria = criteria;
     }
 
+    // Construye la condición de búsqueda, si el valor es null no aplica filtro
     @Override
     public Predicate toPredicate(Root<Game> root, CriteriaQuery<?> query, CriteriaBuilder builder) {
         if (criteria.getOperation().equalsIgnoreCase(":") && criteria.getValue() != null) {
             Path<String> path = getPath(root);
+            // Si el campo es texto busca con LIKE (%valor%), si no busca por igualdad exacta (=)
             if (path.getJavaType() == String.class) {
                 return builder.like(path, "%" + criteria.getValue() + "%");
             } else {
@@ -30,6 +31,8 @@ public class GameSpecification implements Specification<Game> {
         return null;
     }
 
+    // Navega por campos anidados separados por punto 
+    // "category.id" -> root.get("category").get("id")
     private Path<String> getPath(Root<Game> root) {
         String key = criteria.getKey();
         String[] split = key.split("[.]", 0);

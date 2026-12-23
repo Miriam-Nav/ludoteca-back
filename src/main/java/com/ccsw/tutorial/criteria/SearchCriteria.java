@@ -1,9 +1,13 @@
 package com.ccsw.tutorial.common.criteria;
 
+// Condición de filtro para usarla en Specifications
 public class SearchCriteria {
 
+    // Campo por el que se quiere filtrar
     private String key;
+    // Operación para aplicar
     private String operation;
+    // Valor que se quiere buscar
     private Object value;
 
     public SearchCriteria(String key, String operation, Object value) {

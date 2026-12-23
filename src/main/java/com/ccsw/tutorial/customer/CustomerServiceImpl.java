@@ -42,34 +42,54 @@ public class CustomerServiceImpl implements CustomerService {
      */
     @Override
     public void save(Long id, CustomerDto dto) {
+        // Comprueba que se ha introducido un nombre de cliente
+        if (dto == null || dto.getName() == null || dto.getName().isBlank()) {
+            throw new IllegalArgumentException("El nombre del cliente es obligatorio");
+        }
+
+        // Elimina espacios en blando delante y detrás del nombre.
+        String name = dto.getName().trim();
+
+        // Busca en la base de datos si ya existe un cliente con ese nombre ignorando mayúsculas y minúsculas
+        // .orElse(null) si encuentra un cliente devuelve objeto Customer, si no devuelve null
+        Customer exists = customerRepository.findByNameIgnoreCase(name).orElse(null);
 
         Customer customer;
 
-        Customer exists = customerRepository.findByName(dto.getName()).orElse(null);
-
+        // Si no hay id es cliente nuevo
         if (id == null) {
 
+            // Si ya existe un cliente con ese nombre lanza error de validación
             if (exists != null) {
-                throw new RuntimeException("Customer already exists");
+                throw new IllegalArgumentException("Ya existe un cliente con ese nombre");
             }
 
             customer = new Customer();
 
+        // Si hay id es una modificación
         } else {
 
+            // Si hay un cliente con ese nombre y no es el mismo que se está editando, lanza error de validación
             if (exists != null && !exists.getId().equals(id)) {
-                throw new RuntimeException("Customer already exists");
+                throw new IllegalArgumentException("Ya existe un cliente con ese nombre");
             }
 
+            // Saca el cliente de la base de datos
             customer = this.get(id);
 
+            // Si no existe lanza RuntimeException
+            // No obliga a añadir throws en save()
+            // Hace rollback automáticamente con @Transactional
+            // Evita entrar en el @ExceptionHandler y devuelve HTTP 500
             if (customer == null) {
                 throw new RuntimeException("Not exists");
             }
         }
 
-        customer.setName(dto.getName());
+        // Asigna el nombre al cliente
+        customer.setName(name);
 
+        // Guarda el cliente en la base de datos
         this.customerRepository.save(customer);
     }
 
@@ -79,10 +99,12 @@ public class CustomerServiceImpl implements CustomerService {
     @Override
     public void delete(Long id) throws Exception {
 
+        // Comprueba si el cliente existe en la base de datos, si no existe lanza error
         if(this.get(id) == null){
             throw new Exception("Not exists");
         }
 
+        // Elimina el cliente de la base de datos por su id
         this.customerRepository.deleteById(id);
     }
 

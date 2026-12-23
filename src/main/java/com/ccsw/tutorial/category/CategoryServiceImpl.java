@@ -45,14 +45,18 @@ public class CategoryServiceImpl implements CategoryService {
 
         Category category;
 
+        // Si no hay id es categoría nueva
         if (id == null) {
             category = new Category();
         } else {
+            // Si hay id la saca de la base de datos para modificarla
             category = this.get(id);
         }
 
+        // Asigna el nombre a la categoría
         category.setName(dto.getName());
 
+        // Guarda en la base de datos
         this.categoryRepository.save(category);
     }
 
@@ -62,10 +66,12 @@ public class CategoryServiceImpl implements CategoryService {
     @Override
     public void delete(Long id) throws Exception {
 
+        // Comprueba si la categoría existe en la base de datos, si no existe lanza error
         if(this.get(id) == null){
             throw new Exception("Not exists");
         }
 
+        // Elimina la categoría de la base de datos por su id
         this.categoryRepository.deleteById(id);
     }
 

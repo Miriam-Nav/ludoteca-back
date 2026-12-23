@@ -131,9 +131,9 @@ public class CustomerTest {
         existingCustomer.setId(EXISTS_CUSTOMER_ID);
         existingCustomer.setName(CUSTOMER_NAME);
 
-        when(customerRepository.findByName(CUSTOMER_NAME)).thenReturn(Optional.of(existingCustomer));
+        when(customerRepository.findByNameIgnoreCase(CUSTOMER_NAME)).thenReturn(Optional.of(existingCustomer));
 
-        assertThrows(RuntimeException.class, () -> {
+        assertThrows(IllegalArgumentException.class, () -> {
             customerService.save(null, dto);
         });
 
@@ -150,9 +150,9 @@ public class CustomerTest {
         existingCustomer.setId(2L);
         existingCustomer.setName(CUSTOMER_NAME);
 
-        when(customerRepository.findByName(CUSTOMER_NAME)).thenReturn(Optional.of(existingCustomer));
+        when(customerRepository.findByNameIgnoreCase(CUSTOMER_NAME)).thenReturn(Optional.of(existingCustomer));
 
-        assertThrows(RuntimeException.class, () -> {
+        assertThrows(IllegalArgumentException.class, () -> {
             customerService.save(EXISTS_CUSTOMER_ID, dto);
         });
 

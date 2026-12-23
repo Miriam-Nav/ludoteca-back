@@ -32,13 +32,14 @@ public class CategoryController {
      *
      * @return {@link List} de {@link CategoryDto}
      */
-    @Operation(summary = "Find", description = "Method that return a list of Categories"
-    )
+    @Operation(summary = "Find", description = "Method that return a list of Categories")
     @RequestMapping(path = "", method = RequestMethod.GET)
     public List<CategoryDto> findAll() {
 
+        // Trae todas las categorías de la base de datos
         List<Category> categories = this.categoryService.findAll();
 
+        // Convierte cada Category a CategoryDto con ModelMapper y devuelve la lista
         return categories.stream().map(e -> mapper.map(e, CategoryDto.class)).collect(Collectors.toList());
     }
 

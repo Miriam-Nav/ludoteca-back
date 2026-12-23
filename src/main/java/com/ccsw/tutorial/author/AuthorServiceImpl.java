@@ -45,8 +45,10 @@ public class AuthorServiceImpl implements AuthorService {
      */
     @Override
     public Page<Author> findPage(AuthorSearchDto dto) {
-
+        // Saca el PageableRequest del DTO y lo convierte al Pageable de Spring
+        // Pide esa página a la BBDD
         return this.authorRepository.findAll(dto.getPageable().getPageable());
+
     }
 
     /**
@@ -57,14 +59,18 @@ public class AuthorServiceImpl implements AuthorService {
 
         Author author;
 
+        // Si no hay id es autor nuevo
         if (id == null) {
             author = new Author();
         } else {
+            // Si hay id lo saca de la base de datos para modificarlo
             author = this.get(id);
         }
 
+        // Copia los datos del dto al autor ignorando el id
         BeanUtils.copyProperties(data, author, "id");
 
+        // Guarda el autor en la base de datos
         this.authorRepository.save(author);
     }
 
@@ -74,10 +80,12 @@ public class AuthorServiceImpl implements AuthorService {
     @Override
     public void delete(Long id) throws Exception {
 
+        // Comprueba si el autor existe en la base de datos, si no existe lanza error
         if(this.get(id) == null){
             throw new Exception("Not exists");
         }
 
+        // Elimina el autor de la base de datos por su id
         this.authorRepository.deleteById(id);
     }
 
